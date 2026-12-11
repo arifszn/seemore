@@ -9,7 +9,7 @@ allowBuilds:
 
 # Security floors for transitive deps (pnpm audit, Oct 2026).
 overrides:
-  dompurify: '>=3.4.16'
+  dompurify: '>=3.4.18 <4.0.0'
   esbuild: '>=0.28.1 <0.29.0'
   source-map-js: '>=1.2.2'
   # pnpm audit, Nov 2026: build and dev tools only (electron-builder, electron's downloader, vsce).
@@ -19,3 +19,5 @@ overrides:
   brace-expansion@5: '>=5.0.12 <6.0.0'
   markdown-it: '>=14.3.3 <15.0.0'
   qs: '>=6.16.1 <7.0.0'
+  # pnpm audit, Dec 2026: mermaid 11 asks for ^0.16; 0.18's only breaking change prefixes its CSS classes.
+  katex: '>=0.18.2 <0.19.0'
