@@ -78,10 +78,10 @@
   },
   "devDependencies": {
     "@seemore/host": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@types/vscode": "^1.90.0",
     "@vscode/vsce": "^4.1.1",
-    "oxlint": "^1.94.0",
+    "oxlint": "^1.97.0",
     "tsup": "8.5.1",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
