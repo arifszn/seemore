@@ -49,6 +49,9 @@ jobs:
     needs: verify
     permissions:
       contents: read
+      # The Marketplace publish uses Trusted Publishing: vsce exchanges this job's GitHub OIDC
+      # token for a short-lived Marketplace credential, so there is no PAT to expire.
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -98,9 +101,7 @@ jobs:
           # A target-specific VSIX already carries its target in the manifest — vsce publish
           # refuses --target and --packagePath together ("Both options not supported
           # simultaneously"), so --packagePath alone is enough here.
-          npx vsce publish --packagePath "$vsix" -p "$VSCE_PAT"
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          npx vsce publish --packagePath "$vsix" --oidc
 
       - name: Publish to Open VSX
         working-directory: packages/vscode
