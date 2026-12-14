@@ -6,13 +6,13 @@ import { resolveTree } from '../src/app/lib/tree.js';
 function payload(...titles: string[]): SerializedPageTree {
   return {
     $fumadocs_loader: 'page-tree',
-    data: {
+    data: JSON.stringify({
       type: 'root',
       $id: 'root',
       name: 'Docs',
       children: titles.map((title) => ({ $id: `${title}.md`, type: 'page', name: title, url: `/${title}` })),
-    },
-  } as SerializedPageTree;
+    }),
+  };
 }
 
 // Module state carries from one case to the next, the way it does across HMR updates.

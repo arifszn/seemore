@@ -201,7 +201,10 @@ describe('the generated index page', () => {
   it('lists every page at / when no index or README claims it', async () => {
     const contentRoot = mkdtempSync(join(tmpdir(), 'seemore-toc-'));
     const outDir = join(contentRoot, 'dist');
-    writeFileSync(join(contentRoot, 'beta.md'), '---\ntitle: Beta\ndescription: The beta docs.\n---\n\n# Beta\n');
+    writeFileSync(
+      join(contentRoot, 'beta.md'),
+      '---\ntitle: Beta\ndescription: "The beta docs. Use <b> & co."\n---\n\n# Beta\n',
+    );
     // `History` is a renamed lucide icon, kept only as an alias export.
     writeFileSync(join(contentRoot, 'alpha.md'), '---\ntitle: Alpha\nicon: History\n---\n\n# Alpha\n');
     mkdirSync(join(contentRoot, 'guide'));
@@ -221,7 +224,10 @@ describe('the generated index page', () => {
     expect($('.seemore-overview-section-title a').attr('href')).toBe('/guide');
     const cards = $('.seemore-overview-card').map((_, a) => $(a).attr('href')).get();
     expect(cards).toEqual(['/alpha', '/beta', '/guide/2026-11-17', '/guide/deep']);
-    expect($('article').text()).toContain('The beta docs.');
+    // A description is text: markup in it shows as written instead of becoming elements.
+    const betaDescription = $('.seemore-overview-card[href="/beta"] .seemore-overview-card-description');
+    expect(betaDescription.text()).toBe('The beta docs. Use <b> & co.');
+    expect(betaDescription.find('b').length).toBe(0);
     expect($('article').text()).not.toContain('Page not found');
     // A frontmatter icon sits beside the title; a page without one has none.
     expect($('.seemore-overview-card[href="/alpha"] .seemore-overview-card-title svg').length).toBe(1);

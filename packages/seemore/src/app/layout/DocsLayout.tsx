@@ -290,8 +290,9 @@ function OverviewGrid({ pages, separated }: { pages: PageTree.Item[]; separated:
   );
 }
 
-function hasText(value: unknown): value is string {
-  return typeof value === 'string' && value !== '';
+/** A tree description arrives as fumadocs' HTML span, like a name; an empty one counts as none. */
+function hasText(value: React.ReactNode): boolean {
+  return (nameText(value) ?? '') !== '';
 }
 
 /** `index.md` or `README.md` (any content extension), as the tree's `$id` names the file. */
