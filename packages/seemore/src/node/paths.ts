@@ -48,14 +48,24 @@ export function packageDirOf(name: string, fromFile: string): string {
   throw new Error(`seemore: could not locate the "${name}" package directory.`);
 }
 
+/** The installed seemore version, from its own `package.json`. */
+export function seemoreVersion(): string {
+  return (JSON.parse(readFileSync(join(packageRoot(), 'package.json'), 'utf8')) as { version: string }).version;
+}
+
 /**
- * Vite's caches go to the OS temp directory, keyed by content root.
+ * Vite's caches go to the OS temp directory, keyed by content root and seemore version.
  *
  * Dev writes nothing into the user's folder, and that has to include the
  * dependency-optimiser cache Vite would otherwise put in `node_modules/.vite`.
+ *
+ * The version is part of the key because Vite can't tell when an installed seemore's
+ * dependencies change: it hashes a lockfile, and an installed package has none. Without it,
+ * an upgrade reuses the old pre-bundled dependencies, which can import files the new ones
+ * removed.
  */
-export function cacheDir(contentRoot: string): string {
-  const key = createHash('sha256').update(resolve(contentRoot)).digest('hex').slice(0, 12);
+export function cacheDir(contentRoot: string, version = seemoreVersion()): string {
+  const key = createHash('sha256').update(`${resolve(contentRoot)}\0${version}`).digest('hex').slice(0, 12);
   return join(tmpdir(), 'seemore', key);
 }
 

@@ -67,11 +67,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
   }
 
   if (values.version === true) {
-    const { readFileSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    const { packageRoot } = await import('../node/paths.js');
-    const pkg = JSON.parse(readFileSync(join(packageRoot(), 'package.json'), 'utf8')) as { version: string };
-    console.log(pkg.version);
+    const { seemoreVersion } = await import('../node/paths.js');
+    console.log(seemoreVersion());
     return;
   }
 

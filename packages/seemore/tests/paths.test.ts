@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { resolveContentRoot } from '../src/node/paths.js';
+import { cacheDir, resolveContentRoot } from '../src/node/paths.js';
 
 function tmp(): string {
   return realpathSync.native(mkdtempSync(join(tmpdir(), 'seemore-paths-')));
@@ -33,5 +33,14 @@ describe('resolveContentRoot', () => {
     // tmpdir() is a symlink on macOS; the resolved root is the real spelling.
     const dir = tmp();
     expect(resolveContentRoot('/tmp', dir)).toBe(realpathSync.native(dir));
+  });
+});
+
+describe('cacheDir', () => {
+  it('gives each seemore version its own cache, so an upgrade never reuses old pre-bundled deps', () => {
+    const root = tmp();
+    expect(cacheDir(root, '2.4.1')).not.toBe(cacheDir(root, '2.4.3'));
+    expect(cacheDir(root, '2.4.3')).toBe(cacheDir(root, '2.4.3'));
+    expect(cacheDir(root, '2.4.3')).not.toBe(cacheDir(tmp(), '2.4.3'));
   });
 });
