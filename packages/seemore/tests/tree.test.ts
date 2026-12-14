@@ -220,9 +220,7 @@ describe('icons', () => {
   async function serializedIcons(files: Record<string, string>): Promise<Record<string, string | undefined>> {
     const dir = fixture(files);
     const source = createSource({ contentRoot: dir });
-    const serialized = (await source.serializeTree()) as {
-      data: { name?: unknown; icon?: string; children?: unknown[] };
-    };
+    const serialized = (await source.serializeTree()) as { data: string };
     const icons: Record<string, string | undefined> = {};
     const visit = (nodes: { name?: unknown; icon?: string; children?: unknown[] }[]): void => {
       for (const node of nodes) {
@@ -230,7 +228,7 @@ describe('icons', () => {
         if (node.children) visit(node.children as typeof nodes);
       }
     };
-    visit([serialized.data]);
+    visit([JSON.parse(serialized.data) as { name?: unknown; icon?: string; children?: unknown[] }]);
     return icons;
   }
 

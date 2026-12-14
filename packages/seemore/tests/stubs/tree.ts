@@ -6,7 +6,10 @@
  */
 import type { SerializedPageTree } from 'fumadocs-core/source/client';
 
-let tree = { $fumadocs_loader: 'page-tree', data: { type: 'root', name: '', children: [] } } as SerializedPageTree;
+let tree: SerializedPageTree = {
+  $fumadocs_loader: 'page-tree',
+  data: JSON.stringify({ type: 'root', name: '', children: [] }),
+};
 const listeners = new Set<() => void>();
 
 export function getTree(): SerializedPageTree {

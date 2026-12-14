@@ -1,5 +1,6 @@
 import { dynamicLoader } from 'fumadocs-core/source';
 import { visit, type Root } from 'fumadocs-core/page-tree';
+import type { SerializedPageTree } from 'fumadocs-core/source/client';
 import { renderToString } from 'react-dom/server';
 import { iconsPlugin } from './icons.js';
 import { scan, type ContentPage, type ScanOptions, type ScanResult } from './scan.js';
@@ -64,17 +65,23 @@ export function createSource(options: ScanOptions): SeemoreSource {
  * call. React picks its development or production build from `NODE_ENV` when it first loads;
  * `vite build` sets `NODE_ENV=production` after `react` has already loaded, so fumadocs' lazy
  * import got the production renderer for development React, and any icon crashed the build.
- * Imported together, the two always match. The output is what `deserializePageTree` reads.
+ * Imported together, the two always match. The output is what `deserializePageTree` reads: the
+ * tree as a JSON string, which it parses itself.
  */
-function serializePageTree(tree: Root): { $fumadocs_loader: 'page-tree'; data: Root } {
+function serializePageTree(tree: Root): SerializedPageTree {
   return {
     $fumadocs_loader: 'page-tree',
-    data: visit(tree, (node) => {
-      const copy = { ...node };
-      if ('icon' in copy && copy.icon !== undefined && copy.icon !== null) copy.icon = renderToString(copy.icon);
-      if ('name' in copy && copy.name !== undefined && copy.name !== null) copy.name = renderToString(copy.name);
-      if ('children' in copy) copy.children = [...copy.children];
-      return copy;
-    }),
+    data: JSON.stringify(
+      visit(tree, (node) => {
+        const copy = { ...node };
+        if ('icon' in copy && copy.icon !== undefined && copy.icon !== null) copy.icon = renderToString(copy.icon);
+        if ('name' in copy && copy.name !== undefined && copy.name !== null) copy.name = renderToString(copy.name);
+        if ('description' in copy && copy.description !== undefined && copy.description !== null) {
+          copy.description = renderToString(copy.description);
+        }
+        if ('children' in copy) copy.children = [...copy.children];
+        return copy;
+      }),
+    ),
   };
 }

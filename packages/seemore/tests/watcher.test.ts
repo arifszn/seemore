@@ -19,7 +19,7 @@ interface SerializedNode {
  * hands the browser.
  */
 function names(serialized: SerializedPageTree): string[] {
-  const data = serialized.data as { children: SerializedNode[] };
+  const data = JSON.parse(serialized.data) as { children: SerializedNode[] };
   return data.children.map((child) => child.name);
 }
 
