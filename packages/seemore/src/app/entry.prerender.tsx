@@ -109,8 +109,8 @@ function prerenderError(url: string, cause: unknown): Error {
     undefinedComponent === null
       ? ''
       : `\n\n  \`<${undefinedComponent[1]}>\` is not one of the components seemore provides ` +
-        `(${PROVIDED_COMPONENTS}), and a Markdown file has no imports to add one with. ` +
-        `Remove it, or write the markup by hand.`;
+        `(${PROVIDED_COMPONENTS}), and this page does not define or import it. ` +
+        `Define it in the page, import it from a local file, or remove the tag.`;
 
   return new Error(`${file ?? url} failed to render.\n\n  ${message}${hint}`, { cause });
 }

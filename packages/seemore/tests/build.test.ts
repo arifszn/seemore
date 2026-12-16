@@ -383,7 +383,7 @@ describe('failure policy', () => {
     // React replaces a subtree that throws with its Suspense fallback and carries on, so
     // without the prerender check this shipped an empty page and reported success.
     await expect(runBuild({ cwd: contentRoot, outDir: join(contentRoot, 'dist') })).rejects.toThrow(
-      /bad\.mdx failed to render[\s\S]*`<Nope>` is not one of the components seemore provides/,
+      /bad\.mdx failed to render[\s\S]*`<Nope>` is not one of the components seemore provides[\s\S]*import it from a local file/,
     );
     rmSync(contentRoot, { recursive: true, force: true });
   });

@@ -244,7 +244,7 @@ An `.mdx` file can use these without importing anything:
 | `<Pdf>` | The viewer a linked PDF opens in |
 | `<Term tip="…" image="…">` | A word with a hint that opens on hover, tap or keyboard focus. `image` is a file next to the page, like any other image |
 
-This set stays small on purpose. Markdown has no imports, so **seemore** ships every component to every site, whether a page uses it or not. Each one pairs with something Markdown already expresses, except `<Term>`: Markdown has no syntax for an inline hint. Any other component (fumadocs' `<Tabs>`, `<Accordions>` and `<Files>` among them) fails the build. The error names the file and the component. In a plain `.md` file a tag is HTML, not JSX: `<Callout>` renders as an unknown element with its text inside, rather than as the component. Components need the `.mdx` extension for that reason.
+This set stays small on purpose: **seemore** ships every one of them to every site, whether a page uses it or not. Each one pairs with something Markdown already expresses, except `<Term>`: Markdown has no syntax for an inline hint. Any other component (fumadocs' `<Tabs>`, `<Accordions>` and `<Files>` among them) has to be [your own](#your-own-components), or the build fails with an error that names the file and the component. In a plain `.md` file a tag is HTML, not JSX: `<Callout>` renders as an unknown element with its text inside, rather than as the component. Components need the `.mdx` extension for that reason.
 
 ### Term
 
@@ -286,3 +286,30 @@ pnpm add seemore
   </CodeBlockTab>
 </CodeBlockTabs>
 ````
+
+### Your own components
+
+Define a component in the `.mdx` page with `export`. Hooks come from `react`:
+
+```mdx
+import { useState } from "react";
+
+<Counter />
+
+export const Counter = () => {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(count + 1)}>Clicked {count} times</button>;
+};
+```
+
+Or import it from a file next to the page:
+
+```mdx
+import { Counter } from "./counter.tsx";
+
+<Counter />
+```
+
+- The components in the table above work in the page, not inside your component's own code, where `<Callout>` fails with `Callout is not defined`. Pass one in as a child instead: `<Panel><Callout>…</Callout></Panel>`.
+- Search indexes the text written in the page, not text a component renders itself.
+- A page exported as a single HTML file keeps what your component first renders, but its buttons and other state do nothing. They work in the preview and the built site.
